@@ -335,3 +335,72 @@ article.essay th {
   article.essay table { font-size: 0.78rem; }
   article.essay th, article.essay td { padding: 0.4rem 0.4rem; }
 }
+
+/* ============================================================
+   Services (services.html)
+   ============================================================ */
+ul.services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+ul.services > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 1.5rem;
+  align-items: start;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+ul.services > li:last-child { border-bottom: none; }
+ul.services .svc-name { font-weight: 600; margin: 0; }
+ul.services .svc-desc { margin: 0.25rem 0 0; color: var(--ink-muted); font-size: 0.94rem; }
+ul.services .tag {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-top: 0.35rem;
+}
+.svc-buy { text-align: right; }
+.pay {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.pay:hover { background: var(--accent); color: var(--paper); text-decoration: none; }
+.fine {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 34rem) {
+  ul.services > li { grid-template-columns: 1fr; }
+  .svc-buy { text-align: left; }
+}
+form.checkout { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+form.checkout input {
+  font: inherit;
+  font-size: 0.82rem;
+  width: 13rem;
+  padding: 0.3rem 0.5rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+form.checkout input:focus { outline: none; border-color: var(--accent); }
+button.pay { background: none; color: var(--accent); cursor: pointer; margin-top: 0.1rem; }
+@media (max-width: 34rem) {
+  form.checkout { align-items: stretch; }
+  form.checkout input { width: 100%; }
+  button.pay { align-self: flex-start; }
+}
