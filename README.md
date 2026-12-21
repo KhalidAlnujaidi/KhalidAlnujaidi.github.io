@@ -20,6 +20,7 @@ concepts/
   stalking-the-wild-pendulum/    Interactive essay (self-contained)
 projects/
   refund-audit.html              Multimodal Refund Audit System (Delivery Hero)
+  fol27.html                     FOL27: every English word on one circle (video in fol27/)
 style.css                        Legacy stylesheet used by projects/refund-audit.html
 ```
 

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOL27: Every English Word on One Circle — Khalid Alnujaidi</title>
+  <meta name="description" content="FOL27 places all 171,476 English words in current use on a circle, a sphere and in hyperbolic space, and stores text as positions instead of letters: about half the space of ASCII, and about a quarter with a frequency codebook." />
+  <meta property="og:title" content="FOL27: Every English Word on One Circle — Khalid Alnujaidi" />
+  <meta property="og:description" content="Store text as angles, not letters. A circle, a sphere and a Poincaré disk of English words, measured against ASCII, gzip, bzip2 and xz. With a narrated explainer video." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://khalidalnujaidi.github.io/projects/fol27/fol27-thumbnail.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    /* page-only additions, using style.css's own variables */
+    .video-frame { border: 1px solid var(--rule); background: #060606; }
+    .video-frame video { display: block; width: 100%; height: auto; }
+    .caption { font-size: 0.85rem; color: var(--ink-muted); margin-top: 0.6rem; }
+    .results { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    .results th, .results td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    .results th { font-weight: 500; color: var(--ink-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .results td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .results tr.best td { font-weight: 500; }
+    .table-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <nav class="topbar">
+    <a href="../index.html" class="topbar-back">
+      <span class="arrow">←</span> Khalid Alnujaidi
+    </a>
+    <a href="../index.html" class="topbar-logo"></a>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-label">
+      <span>Open Research · 2026</span>
+      <span class="spotlight-badge"><span class="spotlight-dot"></span> Text Encoding · Geometry</span>
+    </div>
+    <h1 class="hero-title">FOL27: Every English Word on One Circle</h1>
+    <p class="hero-subtitle">
+      <strong>What if every word had its own seat?</strong> Computers spell text out letter by letter. FOL27 places all <strong>171,476</strong> English words in current use at equal spacing around a circle and stores text as angles instead. Three words fit in one 64-bit number, and a frequency codebook in hyperbolic space stores short messages in <strong>about a quarter</strong> of the space ASCII needs.
+    </p>
+    <div class="cta-row">
+      <a href="https://github.com/KhalidAlnujaidi/FOL27" target="_blank" rel="noopener" class="btn btn-primary">
+        View on GitHub ↗
+      </a>
+      <a href="#watch" class="btn btn-secondary">
+        Watch the 5-minute explainer
+      </a>
+    </div>
+  </div>
+
+  <!-- Meta strip -->
+  <div class="meta-strip">
+    <div class="meta-cell">
+      <div class="meta-label">Year</div>
+      <div class="meta-value">2026</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Category</div>
+      <div class="meta-value">Open Research · Encoding</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Short messages</div>
+      <div class="meta-value">3.6× smaller than ASCII</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Domain</div>
+      <div class="meta-value">Geometry · NLP</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Video -->
+    <div class="content-section" id="watch">
+      <h2>Watch</h2>
+      <div class="video-frame">
+        <video controls preload="metadata" poster="fol27/fol27-thumbnail.png">
+          <source src="fol27/fol27-explained.mp4" type="video/mp4" />
+          <track kind="captions" src="fol27/fol27-explained.vtt" srclang="en" label="English" default />
+          Your browser can't play this video. <a href="fol27/fol27-explained.mp4">Download it</a> instead.
+        </video>
+      </div>
+      <p class="caption">A narrated, plain-language walkthrough of the whole experiment, made in the style of 3Blue1Brown with Manim. Captions included.</p>
+    </div>
+
+    <!-- Background -->
+    <div class="content-section">
+      <h2>Background</h2>
+      <div class="prose">
+        <p>
+          ASCII gives every letter its own 8-bit box, so a word costs more the longer it is spelled: "information" takes 88 bits. But if both sides share a list of every word, there is nothing to spell. You only need to say <em>which</em> word, like giving a seat number instead of describing the person.
+        </p>
+        <p>
+          Picking one item out of 171,476 takes about 17.4 bits, however long the word is, and doubling the list costs just one more bit. So I spread the words evenly around a circle, 0.0021° apart, and stored phrases as angles: "circle of life" becomes the single number <strong>58.2141816°</strong>, 8 bytes instead of 14. Then I asked what other shapes could do.
+        </p>
+      </div>
+    </div>
+
+    <!-- Shapes -->
+    <div class="content-section">
+      <h2>Four shapes, one question</h2>
+      <div class="feature-grid">
+        <div class="feature-cell">
+          <div class="feature-icon">○</div>
+          <div class="feature-title">The circle</div>
+          <div class="feature-desc">Words in A–Z order, three per 64-bit angle. A small slip still decodes; past the margin, "life" becomes its neighbour "lifeblood".</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-icon">◎</div>
+          <div class="feature-title">The sphere</div>
+          <div class="feature-desc">A golden-angle spiral gives each word 227× more room and six neighbours. Storage stays the same: shape doesn't add space.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-icon">◈</div>
+          <div class="feature-title">The sphere, by meaning</div>
+          <div class="feature-desc">Words placed by GloVe meaning vectors, then spread evenly. Errors land on words about 5× closer in meaning than in A–Z order.</div>
+        </div>
+        <div class="feature-cell">
+          <div class="feature-icon">◉</div>
+          <div class="feature-title">The Poincaré disk</div>
+          <div class="feature-desc">Common words near the centre get short codes; rare words at the edge get long ones. "the" costs 4 bits, "kenosises" 27.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="content-section">
+      <h2>Results</h2>
+      <div class="impact-row" style="margin-bottom: 2rem;">
+        <div class="impact-item">
+          <span class="impact-num">11.2</span>
+          <span class="impact-label">bits per word, codebook</span>
+        </div>
+        <div class="impact-item">
+          <span class="impact-num">5×</span>
+          <span class="impact-label">closer in meaning when wrong</span>
+        </div>
+        <div class="impact-item">
+          <span class="impact-num">12×</span>
+          <span class="impact-label">better family trees in curved space</span>
+        </div>
+      </div>
+      <div class="prose" style="margin-bottom: 1.2rem;">
+        <p>Bits per word on 2.1 million words from 18 public-domain books, which the codebook never saw. Every word decodes back exactly.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="results">
+          <thead>
+            <tr><th>Method</th><th>Whole books</th><th>12-word messages</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ASCII</td><td class="num">41.4</td><td class="num">40.8</td></tr>
+            <tr><td>Fixed slots (circle, sphere)</td><td class="num">18.8</td><td class="num">—</td></tr>
+            <tr><td>gzip</td><td class="num">13.4</td><td class="num">47.7</td></tr>
+            <tr class="best"><td>Poincaré codebook</td><td class="num">11.2</td><td class="num">11.2</td></tr>
+            <tr><td>xz</td><td class="num">10.2</td><td class="num">78.6</td></tr>
+            <tr><td>bzip2</td><td class="num">10.0</td><td class="num">54.8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose" style="margin-top: 1.2rem;">
+        <p>
+          On whole books, bzip2 and xz edge ahead because they learn each book's repetition as they read. On short messages they have nothing to learn from and end up larger than plain ASCII, while the shared codebook stays at 11.2 bits per word.
+        </p>
+        <p>
+          A second experiment trained WordNet's noun hierarchy (34,766 concepts) in five 2D geometries. Hyperbolic space kept the "is a kind of" tree about 12× better than a flat plane, lining concepts up from general to specific: entity, animal, mammal, dog, poodle. But the flat plane put related words side by side far more often (17% against 2%). Different shapes are good at different jobs.
+        </p>
+      </div>
+    </div>
+
+    <!-- Limits -->
+    <div class="content-section">
+      <h2>What it doesn't show</h2>
+      <div class="prose">
+        <p>
+          ASCII isn't broken: it was built so every computer reads text the same way, not to save space, and general compressors already shrink long texts well. The encoder needs a shared word list, drops capitals and punctuation, and can't store words outside the list without a fallback. About 4 in 10 words had no meaning vector and were placed by their root word or spelling, and the 2D hierarchy scores compare shapes rather than best-possible results.
+        </p>
+      </div>
+    </div>
+
+    <!-- Tech stack -->
+    <div class="content-section">
+      <h2>Built with</h2>
+      <div class="stack-list">
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">NumPy · SciPy</span>
+        <span class="stack-tag">UMAP</span>
+        <span class="stack-tag">GloVe</span>
+        <span class="stack-tag">WordNet</span>
+        <span class="stack-tag">wordfreq</span>
+        <span class="stack-tag">Manim</span>
+        <span class="stack-tag">Kokoro TTS</span>
+      </div>
+    </div>
+
+    <!-- Sources -->
+    <div class="content-section">
+      <h2>Sources</h2>
+      <div class="prose">
+        <p>
+          Word list from <a href="https://github.com/dwyl/english-words" target="_blank" rel="noopener">dwyl/english-words</a>, ranked with <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a>; meaning vectors from <a href="https://nlp.stanford.edu/projects/glove/" target="_blank" rel="noopener">GloVe</a>; hierarchy from <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet</a>; test books from <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a>. Hyperbolic training follows Nickel &amp; Kiela (2017, 2018). The video was made with the <a href="https://github.com/manoletre/explainer-video" target="_blank" rel="noopener">explainer-video</a> skill. Full code, data and results are in the <a href="https://github.com/KhalidAlnujaidi/FOL27" target="_blank" rel="noopener">FOL27 repository</a>.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="project-footer">
+    <span class="footer-copy">© 2026 Khalid Alnujaidi</span>
+    <a href="../index.html" class="footer-back">← Back to portfolio</a>
+  </div>
+
+</body>
+</html>
