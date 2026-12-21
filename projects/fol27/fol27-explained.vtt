@@ -1,0 +1,369 @@
+WEBVTT
+
+1
+00:00:01.500 --> 00:00:03.425
+Here is a strange question.
+
+2
+00:00:03.425 --> 00:00:07.400
+What if every word in English had its own seat, somewhere on a circle?
+
+3
+00:00:08.300 --> 00:00:10.825
+Computers store text letter by letter.
+
+4
+00:00:10.825 --> 00:00:15.275
+The usual code, called ASCII, gives every letter its own box of eight
+
+5
+00:00:15.275 --> 00:00:16.150
+bits.
+
+6
+00:00:16.150 --> 00:00:20.275
+So the word information costs eleven boxes, whether you need them or
+
+7
+00:00:20.275 --> 00:00:21.150
+not.
+
+8
+00:00:21.975 --> 00:00:25.900
+But suppose both sides already share a list of every word.
+
+9
+00:00:25.900 --> 00:00:27.925
+Then you don't need to spell anything.
+
+10
+00:00:27.925 --> 00:00:31.125
+You just say which word, like giving a seat number instead of
+
+11
+00:00:31.125 --> 00:00:32.800
+describing the person.
+
+12
+00:00:35.250 --> 00:00:38.825
+English has about one hundred seventy one thousand words in current
+
+13
+00:00:38.825 --> 00:00:39.825
+use.
+
+14
+00:00:39.825 --> 00:00:44.075
+Spread them evenly around a circle, in alphabetical order, and every
+
+15
+00:00:44.075 --> 00:00:45.900
+word becomes an angle.
+
+16
+00:00:46.300 --> 00:00:48.075
+The gaps are tiny.
+
+17
+00:00:48.075 --> 00:00:51.875
+Neighbouring words sit about two thousandths of a degree apart.
+
+18
+00:00:51.875 --> 00:00:55.575
+You would have to zoom in about fifteen hundred times before you could
+
+19
+00:00:55.575 --> 00:00:56.925
+even tell them apart.
+
+20
+00:00:57.750 --> 00:01:00.000
+Now take the phrase circle of life.
+
+21
+00:01:00.000 --> 00:01:02.377
+In ASCII, that's fourteen boxes.
+
+22
+00:01:02.377 --> 00:01:07.270
+On the circle, all three words fit inside one sixty four bit number:
+
+23
+00:01:07.270 --> 00:01:09.370
+eight bytes instead of fourteen.
+
+24
+00:01:12.270 --> 00:01:13.461
+Why does this work so well?
+
+25
+00:01:13.461 --> 00:01:15.945
+Picking one thing out of two takes one bit.
+
+26
+00:01:15.945 --> 00:01:17.638
+Out of four, two bits.
+
+27
+00:01:17.638 --> 00:01:20.850
+Out of a thousand and twenty four, ten bits.
+
+28
+00:01:21.300 --> 00:01:25.025
+Every time the list doubles, you need just one more bit.
+
+29
+00:01:25.025 --> 00:01:29.125
+So a list of a hundred and seventy one thousand words needs only about
+
+30
+00:01:29.125 --> 00:01:30.975
+seventeen bits per word.
+
+31
+00:01:31.800 --> 00:01:35.525
+Spelling an average English word, letter by letter, costs about forty
+
+32
+00:01:35.525 --> 00:01:36.325
+three.
+
+33
+00:01:36.325 --> 00:01:38.985
+The longer the word, the bigger the saving.
+
+34
+00:01:41.385 --> 00:01:43.760
+But real signals are noisy.
+
+35
+00:01:43.785 --> 00:01:48.065
+Every word owns a tiny slice of the circle, and the stored angle sits
+
+36
+00:01:48.065 --> 00:01:49.315
+right in the middle.
+
+37
+00:01:49.715 --> 00:01:53.365
+A small nudge stays inside the slice, and the word still reads
+
+38
+00:01:53.365 --> 00:01:54.490
+correctly.
+
+39
+00:01:54.865 --> 00:01:58.290
+Push a little further, and you land on the next word over.
+
+40
+00:01:58.715 --> 00:02:02.815
+And because the circle is alphabetical, life becomes lifeblood.
+
+41
+00:02:02.815 --> 00:02:05.940
+Close in spelling, but unrelated in meaning.
+
+42
+00:02:08.940 --> 00:02:12.065
+So what if we wrap the words around a ball instead?
+
+43
+00:02:12.065 --> 00:02:15.940
+Each word gets about two hundred and thirty times more room, and six
+
+44
+00:02:15.940 --> 00:02:17.815
+neighbours instead of two.
+
+45
+00:02:18.215 --> 00:02:19.765
+Here's a subtle point.
+
+46
+00:02:19.765 --> 00:02:22.640
+The ball does not store anything extra.
+
+47
+00:02:22.640 --> 00:02:25.790
+Picking one word still costs about seventeen bits.
+
+48
+00:02:25.790 --> 00:02:28.090
+What changes is who your neighbours are.
+
+49
+00:02:28.990 --> 00:02:33.415
+In alphabetical order, the neighbours of doctor are distrust, dominoes
+
+50
+00:02:33.415 --> 00:02:34.765
+and dormancy.
+
+51
+00:02:34.765 --> 00:02:36.105
+Strangers.
+
+52
+00:02:36.415 --> 00:02:40.540
+So we placed every word by its meaning instead, using a map of how
+
+53
+00:02:40.540 --> 00:02:42.190
+words are used together.
+
+54
+00:02:42.615 --> 00:02:46.640
+Now doctor sits next to physicianly and physiotherapist.
+
+55
+00:02:46.640 --> 00:02:51.390
+We spread them out evenly, so every word keeps the same safety margin.
+
+56
+00:02:51.790 --> 00:02:55.240
+Then we pushed every word just past its edge, and checked what it
+
+57
+00:02:55.240 --> 00:02:56.465
+turned into.
+
+58
+00:02:56.490 --> 00:03:00.515
+Placed by meaning, the wrong words were about five times closer in
+
+59
+00:03:00.515 --> 00:03:02.865
+meaning than in alphabetical order.
+
+60
+00:03:05.765 --> 00:03:07.840
+There's one more shape to try.
+
+61
+00:03:07.840 --> 00:03:12.615
+In hyperbolic space, room grows explosively as you move outward:
+
+62
+00:03:12.615 --> 00:03:16.665
+each ring holds about twice as many seats as the one inside it.
+
+63
+00:03:17.065 --> 00:03:20.165
+That lets us put common words near the middle and rare words out at
+
+64
+00:03:20.165 --> 00:03:21.140
+the edge.
+
+65
+00:03:21.140 --> 00:03:23.215
+The word the costs four bits.
+
+66
+00:03:23.215 --> 00:03:24.990
+King costs thirteen.
+
+67
+00:03:24.990 --> 00:03:28.340
+A rare word like kenosises costs twenty seven.
+
+68
+00:03:28.740 --> 00:03:32.415
+Since most of what we write is common words, the average falls to
+
+69
+00:03:32.415 --> 00:03:34.733
+about eleven bits per word.
+
+70
+00:03:35.140 --> 00:03:39.090
+On short messages, that's about a quarter the size of ASCII, while
+
+71
+00:03:39.090 --> 00:03:41.715
+zip tools end up bigger than ASCII.
+
+72
+00:03:44.590 --> 00:03:47.190
+Hyperbolic space has one more talent.
+
+73
+00:03:47.190 --> 00:03:51.665
+A poodle is a dog, a dog is a mammal, a mammal is an animal.
+
+74
+00:03:51.665 --> 00:03:53.765
+Words form family trees.
+
+75
+00:03:54.190 --> 00:03:57.365
+In curved space, the tree lines up naturally:
+
+76
+00:03:57.365 --> 00:04:01.215
+general words near the centre, specific words far out.
+
+77
+00:04:01.215 --> 00:04:05.215
+It kept these families about twelve times better than a flat page.
+
+78
+00:04:06.015 --> 00:04:09.640
+But the flat page was better at putting relatives right next to each
+
+79
+00:04:09.640 --> 00:04:10.490
+other.
+
+80
+00:04:10.490 --> 00:04:13.065
+Different shapes are good at different jobs.
+
+81
+00:04:16.065 --> 00:04:17.335
+So what did we learn?
+
+82
+00:04:17.335 --> 00:04:19.635
+First, words beat letters.
+
+83
+00:04:19.635 --> 00:04:23.040
+Sharing a word list cuts storage roughly in half, and to about a
+
+84
+00:04:23.040 --> 00:04:24.965
+quarter with smarter codes.
+
+85
+00:04:25.365 --> 00:04:27.660
+Second, shape doesn't add space.
+
+86
+00:04:27.660 --> 00:04:29.960
+It decides who sits next to whom.
+
+87
+00:04:29.960 --> 00:04:33.810
+Third, neighbours chosen by meaning make kinder mistakes.
+
+88
+00:04:34.185 --> 00:04:36.360
+And ASCII isn't broken.
+
+89
+00:04:36.360 --> 00:04:40.310
+It was built so every computer reads text the same way, not to save
+
+90
+00:04:40.310 --> 00:04:41.310
+space.
+
+91
+00:04:41.310 --> 00:04:45.160
+But when both sides share the dictionary, a single number can carry a
+
+92
+00:04:45.160 --> 00:04:46.510
+whole phrase.
