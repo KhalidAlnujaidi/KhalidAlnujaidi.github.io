@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deferred Collapse: Semantic Constellations on the Hypersphere — Khalid Alnujaidi</title>
+  <meta name="description" content="A CPU-only semantic constellation on S^7 defers word decisions to a language model, beating a matched BCH-coded link by 23.5 points at 6 dB — and exposing the antonym trap along the way.">
+  <meta name="author" content="Khalid Alnujaidi">
+  <meta property="og:title" content="Deferred Collapse: Semantic Constellations on the Hypersphere">
+  <meta property="og:description" content="Deferring the decision past the demapper: a small semantic codebook that beats the digital cliff, and the antonym trap it uncovers.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khalidalnujaidi.github.io/essays/hyperspherical-constellations.html">
+  <link rel="alternate" type="application/rss+xml" title="Khalid Alnujaidi — Essays" href="/feed.xml">
+  <link rel="stylesheet" href="/main.css">
+  <style>
+    article.essay figure{margin:1.7rem 0}
+    article.essay figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff}
+    article.essay figcaption{font-family:var(--mono);font-size:.74rem;line-height:1.55;color:var(--ink-faint);margin-top:.55rem}
+    article.essay .eq{font-family:var(--mono);font-size:.82rem;line-height:1.6;background:var(--rule-soft);border:1px solid var(--rule);border-radius:4px;padding:.85rem 1rem;overflow-x:auto;margin:1.2rem 0}
+    article.essay .note{font-size:.85rem;color:var(--ink-muted)}
+    article.essay .subtitle{font-size:.95rem;color:var(--ink-muted);margin:0 0 1.6rem}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="/">&larr; Khalid Alnujaidi</a>
+
+  <article class="essay">
+    <p class="meta">2026&middot;12 &nbsp;//&nbsp; Research</p>
+    <h1>Deferred Collapse: Semantic Constellations on the Hypersphere</h1>
+    <p class="subtitle">Adapted from the paper <em>Task-Sculpted Hyperspherical Constellations for Deferred Context Collapse in 6G Semantic Communications</em>. <a href="/essays/hyperspherical-constellations.pdf">Full paper (PDF)</a></p>
+
+    <p>A digital radio link has a cliff. Above a certain signal-to-noise ratio, words arrive intact. Below it, decoding fails completely: a corrupted index does not turn &ldquo;patient breathing stable&rdquo; into something vague &mdash; it turns it into unrelated noise. The cliff is a feature of committing to an index too early.</p>
+
+    <p>Neural joint source-channel coding replaces that cliff with graceful degradation, but a learned encoder and decoder are expensive to train and expensive to run on a battery-powered emergency radio, a UAV relay, or an embedded software-defined radio. The question behind this work is whether we can get most of the graceful behavior <em>without</em> the neural transceiver: what if the constellation itself knew what words mean, and the receiver refused to decide until the last possible moment?</p>
+
+    <p>That is the idea of <em>deferred collapse</em>, a prediction of the <a href="/essays/context-computing.html">Context Computing</a> model. A conventional link collapses the channel observation to one index at the demapper. A semantic link can keep soft evidence alive through two more stages &mdash; a language model gate and a task endpoint &mdash; and collapse only at the task. The paper tests that prediction in an emergency-messaging setting with a 2,000-word vocabulary and a very small receiver.</p>
+
+    <h2>1. A constellation that knows what words mean</h2>
+
+    <p>Each word is a unit-energy point on the hypersphere <em>S</em><sup>7</sup> &sub; &#8477;<sup>8</sup>, so every word occupies exactly four complex channel uses at the same average energy. The word SNR is defined per word, and the noise variance is &#963;<sup>2</sup> = <em>N</em><sub>0</sub>/2 = 1/(2&middot;SNR) per real dimension. There is no neural encoder and no neural decoder: there is a table of 2,000 points, 62.5 KB in single precision.</p>
+
+    <p>The table is sculpted from 50-dimensional GloVe embeddings using a three-term objective over unit vectors <em>c</em><sub><em>i</em></sub>:</p>
+
+    <div class="eq">
+      L = &minus;(&lambda;<sub>attr</sub>/2) &sum; A<sub>ij</sub> c<sub>i</sub><sup>T</sup>c<sub>j</sub><br>
+      &nbsp;&nbsp;&nbsp;+ (&lambda;<sub>rep</sub>/N) &sum;<sub>i&lt;j</sub> &omega;<sub>i</sub>&omega;<sub>j</sub> / &#8214;c<sub>i</sub> &minus; c<sub>j</sub>&#8214;<sub>2</sub><br>
+      &nbsp;&nbsp;&nbsp;+ &lambda;<sub>AR</sub> &sum;<sub>(u,v) &isin; A</sub> [max(0, &delta; &minus; 1 + c<sub>u</sub><sup>T</sup>c<sub>v</sub>)]<sup>2</sup>
+    </div>
+
+    <ul>
+      <li><strong>Semantic attraction</strong> pulls words that co-occur with similar neighbors together, using a symmetrized top-8 neighbor graph <em>A</em>.</li>
+      <li><strong>Importance-weighted Thomson repulsion</strong> spreads the points over the sphere like charges, with weight &omega;<sub>i</sub> = 2.5 for 47 safety-critical words (negations, medical urgency, hazards) and 1 elsewhere.</li>
+      <li><strong>Antipodal counter-fitting</strong> (&#8466;<sub>AR</sub>) pushes curated antonym pairs apart until they are nearly opposite, and removes their edges from <em>A</em>.</li>
+    </ul>
+
+    <p>Gradients are projected onto the tangent space and renormalized after each of 80 Adam steps. Nothing here needs a GPU.</p>
+
+    <h2>2. The receiver that refuses to decide</h2>
+
+    <p>At each word position the receiver computes the Gaussian likelihood of every codeword and keeps the top 15. That is <code>c_byte</code>: a set of live candidates, not a word. A beam search of width 8 then scores word sequences by combining the channel log-likelihood with a language-model log-prior,</p>
+
+    <div class="eq">
+      S(w<sub>1:T</sub>) = &sum;<sub>t</sub> [ log p(y<sub>t</sub> | c<sub>w<sub>t</sub></sub>, h<sub>t</sub>) + &lambda; log P<sub>LM</sub>(w<sub>t</sub> | w<sub>&lt;t</sub>) ]
+    </div>
+
+    <p>where <em>P</em><sub>LM</sub> is an interpolated trigram model estimated from 85 short emergency-domain sentences. That is <code>c_gate</code>. &lambda; = 0.5 was selected from a sweep at 4 and 6 dB, with a guard constraint of at least 99.9% exact recovery at 20 dB: at &lambda; = 4 the LM overrides clean channel evidence and exact recovery at 20 dB falls to 93.3%, whereas &lambda; = 0.5 keeps it at 100%. Finally, <code>c_bit</code> assigns the decoded phrase to one of five intents &mdash; medical, navigation, supply, power/communications, hazard &mdash; by nearest centroid of prototype-phrase embeddings. Setting &lambda; = 0 recovers ordinary nearest-codeword detection.</p>
+
+    <figure>
+      <img src="/essays/hyperspherical-constellations-fig1.png" alt="System overview comparing a conventional link that commits to one index with the proposed deferred-collapse receiver, and the mean antonym angle before and after the antipodal loss." loading="lazy">
+      <figcaption><strong>Fig. 1.</strong> (a) A conventional link commits to one index, so an error yields an unrelated word. (b) The proposed receiver keeps the top-15 likelihoods, reweights them with an LM, and collapses only at the task. The bars are measured posteriors for the fourth word of &ldquo;storm approaching east <em>valley</em> shelter now&rdquo; at 6 dB: the channel alone favors <em>village</em>; the LM recovers <em>valley</em>. (c) Mean angle over 88 antonym pairs before and after adding the antipodal loss.</figcaption>
+    </figure>
+
+    <h2>3. The benchmark: same bandwidth, same energy, same LM</h2>
+
+    <p>The protocol is deliberately unflattering to the semantic link. The test set contains 30 emergency phrases (six per intent) and 18 adversarial phrases built around negation and polarity, such as &ldquo;patient breathing stable not critical.&rdquo; Each operating point averages 60 noise realizations per phrase with shared random seeds across schemes. Chance intent accuracy is 20%; the intent classifier reaches 93.3% on error-free text, and that is the ceiling for every scheme.</p>
+
+    <p>The matched digital baselines use the same four complex channel uses and the same unit average word energy: extended BCH [16,11,4] with 16-QAM, and Reed&ndash;Solomon RS(5,3) over GF(2<sup>4</sup>) with cross 32-QAM. Both are scaled as a whole so that all 2,000 codewords stay distinct &mdash; an earlier per-codeword normalization created collisions, a bug corrected in this revision. We also show uncoded 12-bit BPSK (six complex uses) and Hamming(7,4)-coded BPSK (10.5 uses); those occupy more bandwidth at equal word energy, which favors the digital side. Every &ldquo;+ LM&rdquo; scheme uses the same exact codebook likelihoods, LM, beam width, top-K, and &lambda;, so differences reflect the codebooks, not the decoder.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Scheme</th>
+          <th>Cplx. uses</th>
+          <th>bpcu</th>
+          <th>Intent, 6 dB AWGN</th>
+          <th>Intent, 6 dB Rayleigh</th>
+          <th>Intent, 6 dB burst</th>
+          <th>Intent, 12 dB</th>
+          <th>Exact, 6 dB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Uncoded BPSK</td>
+          <td>6</td>
+          <td>1.83</td>
+          <td>26.8%</td>
+          <td>28.7%</td>
+          <td>27.7%</td>
+          <td>67.9%</td>
+          <td>7.7%</td>
+        </tr>
+        <tr>
+          <td>Uncoded BPSK + LM</td>
+          <td>6</td>
+          <td>1.83</td>
+          <td>41.1%</td>
+          <td>38.1%</td>
+          <td>35.2%</td>
+          <td>87.8%</td>
+          <td>25.9%</td>
+        </tr>
+        <tr>
+          <td>Hamming(7,4) + LM</td>
+          <td>10.5</td>
+          <td>1.04</td>
+          <td>48.5%</td>
+          <td>43.4%</td>
+          <td>36.7%</td>
+          <td>90.1%</td>
+          <td>34.0%</td>
+        </tr>
+        <tr>
+          <td>RS(5,3)/32-QAM + LM</td>
+          <td>4</td>
+          <td>2.74</td>
+          <td>36.9%</td>
+          <td>37.4%</td>
+          <td>33.6%</td>
+          <td>85.6%</td>
+          <td>23.0%</td>
+        </tr>
+        <tr>
+          <td>BCH/16-QAM + LM</td>
+          <td>4</td>
+          <td>2.74</td>
+          <td>39.8%</td>
+          <td>37.7%</td>
+          <td>33.3%</td>
+          <td>88.4%</td>
+          <td>27.1%</td>
+        </tr>
+        <tr>
+          <td><em>S</em><sup>7</sup><sub>antonym</sub>, no LM</td>
+          <td>4</td>
+          <td>2.74</td>
+          <td>56.0%</td>
+          <td>50.5%</td>
+          <td>44.4%</td>
+          <td>83.2%</td>
+          <td>7.9%</td>
+        </tr>
+        <tr>
+          <td><strong><em>S</em><sup>7</sup><sub>antonym</sub> + LM</strong></td>
+          <td>4</td>
+          <td>2.74</td>
+          <td><strong>63.3%</strong></td>
+          <td><strong>56.3%</strong></td>
+          <td><strong>49.2%</strong></td>
+          <td><strong>90.7%</strong></td>
+          <td><strong>29.7%</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Confidence half-widths are at most 2.6 points for intent and 1.1 points for exact recovery. bpcu is log<sub>2</sub>(2000) divided by the number of complex uses. AWGN is used for the last two columns.</p>
+
+    <p>At 6 dB in AWGN, the semantic link reaches 63.3 &plusmn; 2.0% intent accuracy against 39.8 &plusmn; 2.4% for the matched BCH link with the same LM: a gain of <strong>23.5 points</strong> [18.8, 27.8]. Phrase cosine similarity rises from 0.457 to 0.594. It also beats the Hamming-coded link (48.5%), which uses more than twice the bandwidth. The gain over BCH shrinks to 2.3 points at 12 dB, where every LM-aided scheme approaches the classifier ceiling.</p>
+
+    <p>The result hides something more interesting than the headline. At 6 dB, the semantic link and the BCH link recover almost the same fraction of words exactly (29.7% versus 27.1%). Without an LM, the semantic link recovers only 7.9% of words but still identifies 56.0% of intents. The advantage is not fewer errors &mdash; it is <em>where the errors land</em>. A wrong word on <em>S</em><sup>7</sup> tends to be a semantic neighbor of the transmitted one. A wrong BCH index is unrelated to it.</p>
+
+    <figure>
+      <img src="/essays/hyperspherical-constellations-fig2.png" alt="Intent accuracy versus SNR under AWGN and Rayleigh fading, plus phrase cosine similarity under AWGN, Rayleigh fading, and a burst fade." loading="lazy">
+      <figcaption><strong>Fig. 2.</strong> (a) Emergency-intent accuracy versus word SNR under AWGN and (b) Rayleigh fading; arrows mark the gain of <em>S</em><sup>7</sup><sub>antonym</sub> + LM over the matched BCH/16-QAM + LM link at 6 dB. (c) Phrase cosine similarity at 6 dB as the channel worsens from AWGN to Rayleigh fading to Rayleigh with a &minus;15 dB burst. Uncoded BPSK uses 1.5&times; the bandwidth of the other schemes.</figcaption>
+    </figure>
+
+    <h2>4. Why the whole sweep sits below the digital cliff</h2>
+
+    <p>Four complex channel uses at word SNR &gamma; support at most 4&middot;log<sub>2</sub>(1 + &gamma;/4) bits per word. At 6 dB that is 4 bits, far below the log<sub>2</sub> 2000 = 10.97 bits needed to identify a uniformly distributed index. The Shannon limit reaches 10.97 bits only at 13.6 dB, and short blocks require still more. The entire 2&ndash;12 dB sweep therefore lies below the threshold for reliable index transmission. In that regime a link can do well only by using context, or by making its errors benign. The semantic constellation does both.</p>
+
+    <p>Fading and bursts test the same mechanism. Under Rayleigh fading at 6 dB, the semantic link keeps 56.3% intent against 37.7% for BCH, a gain of 18.7 points [14.4, 22.8]. With an extra &minus;15 dB burst, the figures are 49.2% and 33.3%, a gain of 15.9 points [11.7, 20.1]. Phrase cosine in the burst falls from 0.594 in AWGN to 0.451 &mdash; still near the BCH link&rsquo;s AWGN value of 0.457. A faded word contributes an almost flat likelihood, so the language model and the surrounding words decide instead of a confident error.</p>
+
+    <h2>5. The antonym trap</h2>
+
+    <p>There is a dark side to making errors semantically close. Antonyms appear in similar contexts, so distributional embeddings put them close together. The mean angle over 88 curated antonym pairs is 57.1&deg; in GloVe; semantic attraction shrinks it to 49.9&deg;. The neighborhood structure that makes most errors benign makes a few of them dangerous: &ldquo;safe&rdquo; decodes as &ldquo;dangerous&rdquo;. The paper calls this the <em>antonym trap</em>.</p>
+
+    <p>Define a <em>flip</em> as an antonym-bearing word decoded as its listed antonym or as a word of opposite polarity. At 8 dB, the weighted constellation flips 3.0% of such words &mdash; more than the 1.9% of the BCH link, whose errors are semantically random. The antipodal term moves every pair beyond 116&deg;, with a mean of 131.1&deg;. The 8 dB flip rate drops from 3.0% to 0.6% (89 to 17 events in 3,000), a factor of 5.2 [2.7, 10.8]. The effect comes from the loss itself, not the longer training schedule: a control run with the same schedule and &lambda;<sub>AR</sub> = 0 still flips 2.5%. At 6 dB the rate falls from 3.2% to 0.9% in AWGN and from 3.3% to 1.4% under Rayleigh fading. Flips become rarer than on the BCH link at every AWGN operating point, though at 6 dB the difference (0.9% against 1.6%) is not significant across phrases.</p>
+
+    <figure>
+      <img src="/essays/hyperspherical-constellations-fig3.png" alt="Angles of the 88 curated antonym pairs and the antonym flip rate on adversarial phrases versus SNR." loading="lazy">
+      <figcaption><strong>Fig. 3.</strong> (a) Angles of the 88 curated antonym pairs; each dot is one pair, bars mark means. (b) Antonym flip rate on the 18 adversarial phrases (3,000 antonym-bearing words per point; bands are 95% Wilson intervals). The control follows the same schedule as <em>S</em><sup>7</sup><sub>antonym</sub> without the antipodal term.</figcaption>
+    </figure>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Constellation</th>
+          <th>Top-6 cos.</th>
+          <th>Critical margin</th>
+          <th>Antonym angle</th>
+          <th>Intent 6 dB</th>
+          <th>Phrase cos.</th>
+          <th>Flips 8 dB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Attraction only</td>
+          <td>0.505</td>
+          <td>5.2&deg;</td>
+          <td>21.5&deg;</td>
+          <td>38.5%</td>
+          <td>0.303</td>
+          <td>6.5%</td>
+        </tr>
+        <tr>
+          <td>+ repulsion</td>
+          <td>0.610</td>
+          <td>23.7&deg;</td>
+          <td>49.1&deg;</td>
+          <td>64.5%</td>
+          <td>0.609</td>
+          <td>3.9%</td>
+        </tr>
+        <tr>
+          <td>+ weights (<em>S</em><sup>7</sup><sub>weighted</sub>)</td>
+          <td>0.608</td>
+          <td>29.2&deg;</td>
+          <td>49.9&deg;</td>
+          <td>62.1%</td>
+          <td>0.615</td>
+          <td>3.0%</td>
+        </tr>
+        <tr>
+          <td>Control</td>
+          <td>0.617</td>
+          <td>26.4&deg;</td>
+          <td>52.9&deg;</td>
+          <td>66.7%</td>
+          <td>0.617</td>
+          <td>2.5%</td>
+        </tr>
+        <tr>
+          <td><strong>+ &#8466;<sub>AR</sub> (<em>S</em><sup>7</sup><sub>antonym</sub>)</strong></td>
+          <td>0.588</td>
+          <td>26.7&deg;</td>
+          <td><strong>131.1&deg;</strong></td>
+          <td>63.3%</td>
+          <td>0.594</td>
+          <td><strong>0.6%</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Top-6 cosine: mean GloVe similarity of each word&rsquo;s six nearest codewords. Critical margin: mean nearest-neighbor angle of the 47 critical words. Phrase cosine is at 6 dB.</p>
+
+    <p>The ablation separates the terms. Repulsion matters most: without it the constellation crowds, the critical margin collapses to 5.2&deg;, and intent accuracy drops to 38.5%. Critical-word weights widen the margin from 23.7&deg; to 29.2&deg; without changing intent accuracy beyond its confidence interval. The antipodal term costs a little: against the control it lowers intent accuracy by 3.3 points, phrase cosine by 0.023, and top-6 cosine by 0.029. That is the price of a guard band between opposites, and it is worth paying when a reversed message is worse than a vague one.</p>
+
+    <p>But lower flip rates do not mean the message survives. At 6 dB, the semantic constellation preserves the polarity class of only 22.3% of critical words (32.3% at 8 dB), against 18.5% and 30.5% for the weighted constellation. At 6 dB no scheme delivers a readable adversarial phrase. The surviving information is coarse: the semantic link keeps &ldquo;breathing stable not&rdquo; and replaces &ldquo;not&rdquo; with &ldquo;neither,&rdquo; while the coded link mixes exact words with unrelated ones. This regime suits intent-level triage, not verbatim messaging.</p>
+
+    <h2>6. Size, speed, and the 50,000-word wall</h2>
+
+    <p>The 2,000&times;8 single-precision codebook occupies 62.5 KB. The LM is stored separately: the implementation uses a dense 16 MB bigram table for speed, but the training corpus contains only 333 distinct bigrams, so a sparse table would be far smaller. Decoding takes 0.47 ms per phrase on average (95th percentile 0.56 ms; 600 runs), single-threaded NumPy on an Apple M3 laptop, no GPU. Embedded processors were not tested.</p>
+
+    <p>A separate experiment scales the construction to <em>N</em> = 50,000 words with sparse attraction and sampled repulsion. Moving from <em>S</em><sup>3</sup> to <em>S</em><sup>31</sup> raises top-6 cosine from 0.239 to 0.659, the mean nearest-neighbor angle from 2.3&deg; to 29.8&deg;, and the antonym angle from 29.6&deg; to 98.9&deg;. A joint criterion on fidelity, margin, and phrase similarity picks <em>S</em><sup>15</sup> for 2,000 and 10,000 words and <em>S</em><sup>31</sup> for 50,000. Better geometry, however, did not translate into better decoding at the largest size: at 6 dB, phrase cosine fell from 0.828 on <em>S</em><sup>3</sup> to 0.750 on <em>S</em><sup>31</sup>. The effective (participation-ratio) vocabulary under a Zipf prior grows only from 61.9 to 118.1 words as <em>N</em> grows from 1,000 to 50,000, close to logarithmic growth (<em>R</em><sup>2</sup> = 0.97).</p>
+
+    <p>One more number captures the deferred-collapse thesis better than anything else. In a trace of 12 sentences, LM gating lowered the mean candidate entropy only slightly, from 3.73 to 3.67 bits at 6 dB. Most of the ambiguity is not resolved by the language model at all; it is carried forward to the task stage. The receiver is not pretending to know the exact phrase. It is preserving enough semantic mass to act correctly.</p>
+
+    <h2>7. What this does not prove</h2>
+
+    <p>The paper is explicit about its limits. The test sets are small and share a domain and vocabulary with the LM corpus; &lambda; was tuned on the same emergency phrases; the antonym lexicon is curated by hand; and there is no comparison against a neural JSCC system. Channel gains are assumed known, and no over-the-air test was performed. The author used an AI assistant for code refactoring, evaluation scripting, figure preparation, and language editing, and takes responsibility for all claims.</p>
+
+    <p>Follow-up checks in the repository sharpen the caveats. A leave-out split of the antonym pairs shows the antipodal loss separates the 70 training pairs well (mean 130.6&deg;) but does not generalize to 18 held-out pairs (62.2&deg;, 0% above 120&deg;): the 88-pair geometry is lexicon-fitted, and open-vocabulary safety needs automatic antonym mining or relational constraints. An independent held-out corpus drops 12 dB exact recovery to 63.7%, against roughly 86&ndash;88% on the original benchmark. At 50,000 words, independent-corpus phrase cosine at 6 dB falls to 0.583, confirming the vocabulary trade-off. A software RF-impairment loopback, not hardware, shows that independent per-word Rayleigh fading collapses a receiver that estimates CSI only from a frame preamble.</p>
+
+    <p>So the claim is narrow and real. On a 2,000-word vocabulary, in the 2&ndash;12 dB sub-cliff regime, with matched bandwidth, energy, and language model, a 62.5 KB geometric codebook and a soft-decision receiver recover substantially more task-level meaning than a coded digital link. The right place to collapse is late, and the right errors to make are the ones that still mean something.</p>
+
+    <h2>References and further reading</h2>
+    <ul class="note">
+      <li>Bourtsoulatze, Burth Kurka, and G&uuml;nd&uuml;z, <em>Deep Joint Source-Channel Coding for Wireless Image Transmission</em>, IEEE TCCN, 2019.</li>
+      <li>Xie, Qin, Li, and Juang, <em>Deep Learning Enabled Semantic Communication Systems</em>, IEEE TSP, 2021.</li>
+      <li>G&uuml;nd&uuml;z et al., <em>Beyond Transmitting Bits: Context, Semantics, and Task-Oriented Communications</em>, IEEE JSAC, 2023.</li>
+      <li>Pennington, Socher, and Manning, <em>GloVe: Global Vectors for Word Representation</em>, EMNLP, 2014.</li>
+      <li>Mrk&#353;i&#263; et al., <em>Counter-fitting Word Vectors to Linguistic Constraints</em>, NAACL-HLT, 2016.</li>
+      <li>Shannon, <em>A Mathematical Theory of Communication</em>, Bell System Technical Journal, 1948.</li>
+      <li>Polyanskiy, Poor, and Verd&uacute;, <em>Channel Coding Rate in the Finite Blocklength Regime</em>, IEEE TIT, 2010.</li>
+      <li>Alnujaidi, <a href="/essays/context-computing.html">Context Computing: A Process-Theoretic Model of Computation over Learned Semantic State Spaces</a>, 2026.</li>
+    </ul>
+  </article>
+
+  <footer>
+    <a href="/feed.xml">[RSS Feed]</a>
+    <span class="sep">/</span>
+    <a href="https://github.com/KhalidAlnujaidi">GitHub</a>
+    <span class="sep">/</span>
+    <a href="mailto:khalidnujaidi@gmail.com">khalidnujaidi@gmail.com</a>
+  </footer>
+</div>
+</body>
+</html>

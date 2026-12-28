@@ -15,6 +15,7 @@ feed.xml                         RSS 2.0 feed
 404.html                         Minimal not-found page
 robots.txt
 essays/
+  hyperspherical-constellations.html  Research essay + figures + PDF
   tenure-bottleneck.html         Essay
 concepts/
   stalking-the-wild-pendulum/    Interactive essay (self-contained)

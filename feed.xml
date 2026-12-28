@@ -6,7 +6,15 @@
     <description>Deep-dive essays on system architecture, computer vision, embedded hardware, and autonomous AI orchestration.</description>
     <language>en</language>
     <atom:link href="https://khalidalnujaidi.github.io/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0000</lastBuildDate>
+
+    <item>
+      <title>Deferred Collapse: Semantic Constellations on the Hypersphere</title>
+      <link>https://khalidalnujaidi.github.io/essays/hyperspherical-constellations.html</link>
+      <guid>https://khalidalnujaidi.github.io/essays/hyperspherical-constellations.html</guid>
+      <description>A CPU-only semantic constellation on S^7 defers word decisions to a language model and beats a matched BCH-coded link by 23.5 points at 6 dB — and exposes the antonym trap along the way.</description>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
 
     <item>
       <title>Saudi Arabia's Opportunity Map: 306 Openings for New Businesses</title>
