@@ -19,6 +19,7 @@ essays/
   tenure-bottleneck.html         Essay
 concepts/
   stalking-the-wild-pendulum/    Interactive essay (self-contained)
+  crop-circles/                  Interactive library + film (self-contained)
 projects/
   refund-audit.html              Multimodal Refund Audit System (Delivery Hero)
 style.css                        Legacy stylesheet used by projects/refund-audit.html
